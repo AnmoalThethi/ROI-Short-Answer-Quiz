@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic AI Review Quiz</title>
+    <!-- 1. Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 2. Font Awesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- 3. Custom Styles (including flip-card mechanics and colors) -->
+    <style>
+        /* --- Color Palette --- */
+        :root {
+            --color-bg-light: #f3f4f6; /* gray-100 */
+            --color-bg-dark: #062440; /* New Dark Blue */
+            --color-primary: #005A7C; /* New Deep Teal */
+            --color-secondary: #87B9F5; /* New Light Blue */
+            --color-accent: #FF7D17; /* New Bright Orange */
+            --color-accent-light: #FFA61C; /* New Light Orange */
+            --color-text-light: #ffffff;
+            --color-text-dark: #062440; /* New Dark Blue */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-bg-light);
+        }
+
+        /* --- Flip Card Mechanics --- */
+        .flip-card {
+            background-color: transparent;
+            width: 100%;
+            height: 30rem; /* Fixed height for consistent carousel */
+            perspective: 1000px;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.7s;
+            transform-style: preserve-3d;
+        }
+
+        .flip-card.is-flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front,
+        .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 0.75rem; /* rounded-xl */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); /* shadow-lg */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.5rem; /* p-6 */
+            color: var(--color-text-light);
+        }
+
+        .flip-card-front {
+            background-color: var(--color-secondary);
+            color: var(--color-text-dark); /* Changed for contrast */
+        }
+
+        .flip-card-back {
+            background-color: var(--color-primary);
+            transform: rotateY(180deg);
+            overflow-y: auto; /* Allow scrolling for long answers */
+        }
+        
+        /* --- Carousel Mechanics --- */
+        #carousel-container {
+            overflow: hidden;
+            width: 100%;
+            position: relative;
+        }
+
+        #carousel-wrapper {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+            width: 100%;
+        }
+
+        .carousel-item {
+            min-width: 100%;
+            box-sizing: border-box;
+            padding: 0 0.5rem; /* Provides spacing between cards if ever needed */
+        }
+        
+        /* --- Dot Navigation --- */
+        .dot {
+            cursor: pointer;
+            height: 12px;
+            width: 12px;
+            margin: 0 4px;
+            background-color: #cbd5e1; /* gray-300 */
+            border-radius: 50%;
+            display: inline-block;
+            transition: background-color 0.3s ease;
+        }
+
+        .dot.active {
+            background-color: var(--color-primary);
+        }
+        
+        /* --- Star Rating --- */
+        .star-rating {
+            display: flex;
+            flex-direction: row-reverse; /* Makes hover effect work properly */
+            justify-content: center;
+        }
+
+        .star {
+            font-size: 2rem;
+            color: #ccc;
+            cursor: pointer;
+            transition: color 0.2s;
+            padding: 0 0.25rem;
+        }
+        
+        .star-rating:hover .star {
+             color: var(--color-accent-light);
+        }
+        
+        .star:hover ~ .star {
+            color: #ccc;
+        }
+        
+        .star.selected {
+            color: var(--color-accent);
+        }
+        
+        /* --- Utility --- */
+        .panel-number {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.7);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div id="app-container" class="w-full max-w-2xl mx-auto">
+
+        <!-- ====================================================== -->
+        <!-- SCREEN 1: START SCREEN                                 -->
+        <!-- ====================================================== -->
+        <div id="start-screen" class="bg-white p-6 md:p-10 rounded-xl shadow-2xl">
+            <h1 class="text-3xl md:text-4xl font-bold text-center text-gray-800 mb-4">Welcome to the Agentic AI Quiz</h1>
+            <p class="text-gray-600 text-center mb-6">A Learning Consolidation Tool</p>
+            
+            <div class="space-y-4 text-gray-700">
+                <p>This quiz is designed to help you consolidate and reinforce the key findings from the source report on the "Agentic Era" of AI.</p>
+                <p>To get the maximum learning benefit, please ensure you have completed the original reading or viewing first. This is a self-assessment tool, not a test!</p>
+                
+                <h2 class="text-xl font-semibold pt-4">How to Play:</h2>
+                <ul class="list-disc list-inside space-y-2">
+                    <li>Each card presents a question. You must type your answer in the text box.</li>
+                    <li>Once you submit an answer, you can flip the card to see the suggested response.</li>
+                    <li>On the back, rate your confidence in your own answer using the 5-star scale.</li>
+                    <li>Use the arrows or dots to navigate between questions.</li>
+                    <li>Your average self-assessment score will be shown at the end.</li>
+                </ul>
+            </div>
+
+            <button id="start-btn" class="w-full mt-8 bg-[--color-primary] hover:opacity-90 text-white font-bold py-3 px-6 rounded-lg text-lg transition duration-300">
+                Start Quiz
+            </button>
+            
+            <footer class="text-center mt-8 text-sm text-gray-500">
+                Designed by <a href="https://www.linkedin.com/in/anmoal-singh-thethi/" target="_blank" class="text-[--color-primary] hover:underline">Anmoal Thethi</a>
+            </footer>
+        </div>
+
+        <!-- ====================================================== -->
+        <!-- SCREEN 2: QUIZ SCREEN                                  -->
+        <!-- ====================================================== -->
+        <div id="quiz-screen" class="hidden w-full">
+            
+            <!-- Carousel Container -->
+            <div id="carousel-container">
+                <div id="carousel-wrapper">
+                    <!-- Cards will be dynamically inserted here by JS -->
+                </div>
+            </div>
+
+            <!-- Interaction Area -->
+            <div class="bg-white p-4 rounded-b-xl shadow-lg mt-[-0.5rem] relative z-10">
+                <p id="flip-note" class="text-sm text-center text-red-600 mb-2">You must submit a response before you can see the answer.</p>
+                <textarea id="answer-textarea" rows="4" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[--color-primary]" placeholder="Type your answer here..."></textarea>
+                <button id="submit-flip-btn" class="w-full mt-3 bg-[--color-primary] hover:opacity-90 text-white font-bold py-3 px-4 rounded-lg transition duration-300 disabled:bg-gray-400">
+                    Submit & Flip
+                </button>
+            </div>
+            
+            <!-- Navigation -->
+            <div class="flex items-center justify-between mt-6 px-1">
+                <button id="prev-btn" class="bg-white p-3 rounded-full shadow-md hover:bg-gray-200 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i class="fa-solid fa-chevron-left text-[--color-primary] w-6 h-6"></i>
+                </button>
+                
+                <div id="dot-nav" class="flex-1 text-center">
+                    <!-- Dots will be dynamically inserted here -->
+                </div>
+                
+                <button id="next-btn" class="bg-white p-3 rounded-full shadow-md hover:bg-gray-200 transition">
+                    <i class="fa-solid fa-chevron-right text-[--color-primary] w-6 h-6"></i>
+                </button>
+            </div>
+            
+            <footer class="text-center mt-8 text-sm text-gray-500">
+                Designed by <a href="https://www.linkedin.com/in/anmoal-singh-thethi/" target="_blank" class="text-[--color-primary] hover:underline">Anmoal Thethi</a>
+            </footer>
+        </div>
+
+        <!-- ====================================================== -->
+        <!-- SCREEN 3: END SCREEN                                   -->
+        <!-- ====================================================== -->
+        <div id="end-screen" class="hidden bg-white p-6 md:p-10 rounded-xl shadow-2xl">
+            <h1 class="text-3xl md:text-4xl font-bold text-center text-gray-800 mb-4">Quiz Completed!</h1>
+            
+            <div class="text-center mb-6">
+                <p class="text-lg text-gray-700">Your Average Self-Assessment Score:</p>
+                <p id="avg-score" class="text-5xl font-bold text-[--color-primary] my-2">4.5 / 5</p>
+                <p id="score-advice" class="text-gray-600"></p>
+            </div>
+
+            <!-- Learning to Learn Section -->
+            <div class="bg-[--color-bg-dark] text-white p-6 rounded-lg mb-6 shadow-inner">
+                <h3 class="text-xl font-semibold mb-3 text-center">A Note on Meta-Skills: Learning to Learn</h3>
+                <p class="text-gray-300 text-center">
+                    "The key to thriving in a fast-changing world lies in meta-skills - learning how to learn, creativity, adaptability, and resilience. These will stay relevant no matter how technology evolves."
+                </p>
+                <p class="text-right text-sm text-gray-400 mt-2">- Attributed to Demis Hassabis, Google DeepMind</p>
+            </div>
+
+            <!-- Next Steps -->
+            <div class="space-y-4 text-gray-700">
+                <h2 class="text-2xl font-semibold">Next Steps for Boosting Your AI Project ROI:</h2>
+                <ul class="list-disc list-inside space-y-2">
+                    <li><strong>Review Your Gaps:</strong> If you scored yourself 1 or 2 on any card, go back and re-study the original source material to solidify foundational knowledge.</li>
+                    <li><strong>Focus on Use Cases:</strong> Re-examine the top use cases (like customer service and marketing) and evaluate how they could be applied or scaled in your own context.</li>
+                    <li><strong>Share Learnings:</strong> Discuss these findings with your team to build a shared understanding and identify new opportunities for agentic AI.</li>
+                </ul>
+
+                <h3 class="text-xl font-semibold pt-2">Further Resources:</h3>
+                <ul class="list-disc list-inside space-y-2">
+                    <li><a href="https://www.ibm.com/think/insights/ai-roi" target="_blank" class="text-[--color-primary] hover:underline">IBM: How to Maximize ROI on AI in 2025</a></li>
+                    <li><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" class="text-[--color-primary] hover:underline">Anthropic: Building Effective AI Agents</a></li>
+                    <li><a href="https://a16z.com/ai/" target="_blank" class="text-[--color-primary] hover:underline">Andreessen Horowitz (a16z) AI Blog</a></li>
+                    <li><a href="https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai" target="_blank" class="text-[--color-primary] hover:underline">McKinsey: The State of AI</a></li>
+                </ul>
+            </div>
+
+            <button id="restart-btn" class="w-full mt-8 bg-[--color-primary] hover:opacity-90 text-white font-bold py-3 px-6 rounded-lg text-lg transition duration-300">
+                Restart Quiz
+            </button>
+
+            <footer class="text-center mt-8 text-sm text-gray-500">
+                Designed by <a href="https://www.linkedin.com/in/anmoal-singh-thethi/" target="_blank" class="text-[--color-primary] hover:underline">Anmoal Thethi</a>
+            </footer>
+        </div>
+
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- JAVASCRIPT LOGIC                                       -->
+    <!-- ====================================================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- 1. DATA ---
+            const quizData = [
+                {
+                    question: "According to the report, what is the 'agentic era' of AI and how does it differ from previous stages?",
+                    answer: "The 'agentic era' is the current evolution of AI, following the predictive and generative stages. In this era, AI agents can independently execute tasks and make decisions under human guidance, shifting from AI that simply assists to AI that can operate autonomously within defined guardrails.",
+                    icon: "fa-robot"
+                },
+                {
+                    question: "What is the primary finding regarding the return on investment (ROI) for 'agentic AI early adopters'?",
+                    answer: "The primary finding is that agentic AI early adopters are seeing significant returns, with 88% reporting a positive ROI on at least one generative AI use case. This demonstrates a clear competitive advantage and helps justify larger investments in AI scaling strategies.",
+                    icon: "fa-chart-line"
+                },
+                {
+                    question: "What percentage of executives from organizations using generative AI have also adopted AI agents in production, and what does this indicate?",
+                    answer: "The report states that 52% of executives whose organizations use generative AI have also adopted AI agents in production. This indicates that agentic AI is already in widespread deployment and has rapidly emerged as the next competitive frontier, moving beyond theoretical applications.",
+                    icon: "fa-industry"
+                },
+                {
+                    question: "List the top three factors that companies consider most important when evaluating Large Language Model (LLM) providers.",
+                    answer: "The top three factors companies consider are data privacy and security (37%), integration with existing systems (28%), and cost (27%). Data privacy and security is the number one consideration, highlighting the foundational importance of governance and security in AI implementation.",
+                    icon: "fa-shield-halved"
+                },
+                {
+                    question: "According to the survey, how are AI agents defined?",
+                    answer: "The survey defined AI agents as specialized LLMs with specific roles, context, and objectives. These systems can independently plan, reason, and perform tasks by accessing data and function call APIs, and they can interact with other AI agents if needed.",
+                    icon: "fa-user-astronaut"
+                },
+                {
+                    question: "Describe the key characteristics that define an 'agentic AI early adopter' organization.",
+                    answer: "Agentic AI early adopter organizations are defined by their deep technical and organizational commitment. They dedicate at least 50% of their future AI budget to agents and have already deeply embedded them across operations, with 82% having deployed more than 10 agents.",
+                    icon: "fa-rocket"
+                },
+                {
+                    question: "What is the relationship between C-level sponsorship and the success of generative AI initiatives?",
+                    answer: "There is a strong positive correlation between C-level sponsorship and success. The report shows that 78% of executives from organizations with comprehensive C-level sponsorship and a clear corporate vision report seeing ROI on at least one generative AI use case.",
+                    icon: "fa-user-tie"
+                },
+                {
+                    question: "Identify the five key business areas where generative AI is delivering the most value and meaningful impact.",
+                    answer: "The five key areas where generative AI is delivering the most value are: improved productivity (reported by 70% of executives), improved customer experience (63%), business growth (56%), marketing impact (55%), and security improvements (49%).",
+                    icon: "fa-briefcase"
+                },
+                {
+                    question: "How has the approach to funding generative AI investments shifted between 2024 and 2025?",
+                    answer: "Funding for generative AI is increasingly becoming a mission-critical enterprise investment. While 58% of organizations are still allocating net new budgets, there is a growing trend of reallocating non-AI budgets to fund these initiatives, which increased from 44% in 2024 to 48% in 2025.",
+                    icon: "fa-piggy-bank"
+                },
+                {
+                    question: "What are the top three cross-industry use cases for AI agents, as identified by the executives surveyed?",
+                    answer: "The top three cross-industry use cases for AI agents are customer service and experience (49%), marketing (46%), and security operations and cybersecurity (46%). These are followed closely by tech support (45%) and product innovation (43%).",
+                    icon: "fa-headset"
+                }
+            ];
+
+            // --- 2. STATE ---
+            let currentSlide = 0;
+            const totalSlides = quizData.length;
+            let userRatings = new Array(totalSlides).fill(0);
+            let userAnswers = new Array(totalSlides).fill("");
+            let isFlipped = new Array(totalSlides).fill(false);
+            let answerSubmitted = new Array(totalSlides).fill(false);
+
+            // --- 3. DOM ELEMENTS ---
+            const startScreen = document.getElementById('start-screen');
+            const quizScreen = document.getElementById('quiz-screen');
+            const endScreen = document.getElementById('end-screen');
+
+            const carouselWrapper = document.getElementById('carousel-wrapper');
+            const dotNav = document.getElementById('dot-nav');
+            
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            
+            const answerTextarea = document.getElementById('answer-textarea');
+            const submitFlipBtn = document.getElementById('submit-flip-btn');
+            const flipNote = document.getElementById('flip-note');
+            
+            const avgScoreEl = document.getElementById('avg-score');
+            const scoreAdviceEl = document.getElementById('score-advice');
+            
+            const startBtn = document.getElementById('start-btn');
+            const restartBtn = document.getElementById('restart-btn');
+
+            // --- 4. FUNCTIONS ---
+
+            /**
+             * Initializes the quiz, populating cards and dots
+             */
+            function initQuiz() {
+                carouselWrapper.innerHTML = '';
+                dotNav.innerHTML = '';
+
+                quizData.forEach((data, index) => {
+                    // Create Card
+                    const cardHTML = `
+                        <div class="carousel-item">
+                            <div class="flip-card" data-index="${index}">
+                                <div class="flip-card-inner">
+                                    <!-- Front -->
+                                    <div class="flip-card-front">
+                                        <div class="text-center flex-grow flex flex-col items-center justify-center">
+                                            <i class="fa-solid ${data.icon} text-7xl mb-6 opacity-80"></i>
+                                            <p class="text-xl md:text-2xl font-semibold">${data.question}</p>
+                                        </div>
+                                        <div class="panel-number text-left">Question ${index + 1} of ${totalSlides}</div>
+                                    </div>
+                                    <!-- Back -->
+                                    <div class="flip-card-back">
+                                        <div class="flex-grow">
+                                            <h3 class="text-xl font-bold mb-3">Suggested Answer</h3>
+                                            <p class="text-md mb-6">${data.answer}</p>
+                                            
+                                            <hr class="border-t-2 border-white/30 my-6">
+                                            
+                                            <h3 class="text-xl font-bold mb-3 text-center">Self-Reflection</h3>
+                                            <p class="text-sm text-center mb-4">Rate your confidence in your answer:</p>
+                                            <div class="star-rating" data-index="${index}">
+                                                ${[5, 4, 3, 2, 1].map(star => `
+                                                    <i class="star fa-solid fa-star" data-value="${star}"></i>
+                                                `).join('')}
+                                            </div>
+                                        </div>
+                                        <div class="panel-number text-left mt-4">Answer ${index + 1} of ${totalSlides}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    carouselWrapper.insertAdjacentHTML('beforeend', cardHTML);
+
+                    // Create Dot
+                    const dot = document.createElement('span');
+                    dot.classList.add('dot');
+                    dot.dataset.index = index;
+                    dot.addEventListener('click', () => goToSlide(index));
+                    dotNav.appendChild(dot);
+                });
+
+                // Add event listeners for stars
+                document.querySelectorAll('.star-rating').forEach(ratingEl => {
+                    ratingEl.addEventListener('click', (e) => {
+                        if (e.target.classList.contains('star')) {
+                            const cardIndex = parseInt(ratingEl.dataset.index);
+                            const starValue = parseInt(e.target.dataset.value);
+                            handleStarClick(cardIndex, starValue);
+                        }
+                    });
+                });
+
+                // Set initial state
+                updateCarouselUI();
+            }
+
+            /**
+             * Updates the carousel position, buttons, dots, and card state
+             */
+            function updateCarouselUI() {
+                // 1. Move carousel
+                carouselWrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
+
+                // 2. Update dots
+                document.querySelectorAll('.dot').forEach((dot, index) => {
+                    dot.classList.toggle('active', index === currentSlide);
+                });
+
+                // 3. Update Nav Buttons
+                prevBtn.disabled = (currentSlide === 0);
+                nextBtn.innerHTML = (currentSlide === totalSlides - 1) 
+                    ? '<i class="fa-solid fa-check text-white w-6 h-6"></i>' 
+                    : '<i class="fa-solid fa-chevron-right text-[--color-primary] w-6 h-6"></i>';
+                nextBtn.className = (currentSlide === totalSlides - 1)
+                    ? 'bg-green-500 p-3 rounded-full shadow-md hover:bg-green-600 transition' // Finish button
+                    : 'bg-white p-3 rounded-full shadow-md hover:bg-gray-200 transition'; // Next button
+
+                // 4. Update Interaction Panel (the tricky part)
+                const card = carouselWrapper.children[currentSlide].querySelector('.flip-card');
+                
+                answerTextarea.value = userAnswers[currentSlide];
+                answerTextarea.disabled = answerSubmitted[currentSlide];
+                
+                flipNote.classList.toggle('hidden', answerSubmitted[currentSlide]);
+                
+                if (isFlipped[currentSlide]) {
+                    card.classList.add('is-flipped');
+                    submitFlipBtn.textContent = 'Back to Question';
+                    submitFlipBtn.disabled = false;
+                } else {
+                    card.classList.remove('is-flipped');
+                    submitFlipBtn.textContent = 'Submit & Flip';
+                    submitFlipBtn.disabled = answerTextarea.value.trim() === '' || answerSubmitted[currentSlide];
+                    
+                    if(answerSubmitted[currentSlide]) {
+                        submitFlipBtn.textContent = 'Flip to see Answer';
+                        submitFlipBtn.disabled = false;
+                    }
+                }
+            }
+
+            /**
+             * Handles text input to enable/disable submit button
+             */
+            function handleTextareaInput() {
+                if (!answerSubmitted[currentSlide]) {
+                    submitFlipBtn.disabled = answerTextarea.value.trim() === '';
+                }
+            }
+            
+            /**
+             * Handles the "Submit & Flip" button click
+             */
+            function handleSubmitFlip() {
+                const card = carouselWrapper.children[currentSlide].querySelector('.flip-card');
+                
+                if (!isFlipped[currentSlide]) {
+                    // Action: Submit and Flip
+                    
+                    // 1. Check if first-time submission
+                    if (!answerSubmitted[currentSlide]) {
+                        if (answerTextarea.value.trim() === '') return; // Guard clause
+                        userAnswers[currentSlide] = answerTextarea.value.trim();
+                        answerSubmitted[currentSlide] = true;
+                        answerTextarea.disabled = true;
+                        flipNote.classList.add('hidden');
+                    }
+                    
+                    // 2. Flip
+                    isFlipped[currentSlide] = true;
+                    card.classList.add('is-flipped');
+                    submitFlipBtn.textContent = 'Back to Question';
+
+                } else {
+                    // Action: Flip back to Question
+                    isFlipped[currentSlide] = false;
+                    card.classList.remove('is-flipped');
+                    submitFlipBtn.textContent = 'Flip to see Answer';
+                }
+            }
+            
+            /**
+             * Handles star rating click
+             */
+            function handleStarClick(cardIndex, starValue) {
+                userRatings[cardIndex] = starValue;
+                
+                // Update star visuals for this card
+                const stars = carouselWrapper.children[cardIndex].querySelectorAll('.star');
+                stars.forEach((star, i) => {
+                    // Remember, stars are in reverse order (5, 4, 3, 2, 1)
+                    const val = parseInt(star.dataset.value);
+                    star.classList.toggle('selected', val <= starValue);
+                });
+            }
+
+            /**
+             * Moves to the next or previous slide
+             */
+            function changeSlide(direction) {
+                const newSlide = currentSlide + direction;
+                
+                // Check for finish
+                if (direction === 1 && currentSlide === totalSlides - 1) {
+                    showEndScreen();
+                    return;
+                }
+                
+                if (newSlide >= 0 && newSlide < totalSlides) {
+                    currentSlide = newSlide;
+                    updateCarouselUI();
+                }
+            }
+
+            /**
+             * Jumps to a specific slide
+             */
+            function goToSlide(index) {
+                currentSlide = index;
+                updateCarouselUI();
+            }
+            
+            /**
+             * Calculates results and shows the end screen
+             */
+            function showEndScreen() {
+                // Calculate average score
+                const ratedScores = userRatings.filter(r => r > 0);
+                let avg = 0;
+                
+                if (ratedScores.length > 0) {
+                    const sum = ratedScores.reduce((a, b) => a + b, 0);
+                    avg = (sum / ratedScores.length);
+                    avgScoreEl.textContent = `${avg.toFixed(1)} / 5`;
+                } else {
+                    avgScoreEl.textContent = 'N/A';
+                }
+                
+                // Set advice
+                if (avg === 0) {
+                    scoreAdviceEl.textContent = "You didn't rate any questions. Restart to self-assess!";
+                } else if (avg <= 2.5) {
+                    scoreAdviceEl.textContent = "Good effort! It looks like a review of the source material would be very beneficial.";
+                } else if (avg <= 4) {
+                    scoreAdviceEl.textContent = "Great job! You have a solid grasp of the key concepts.";
+                } else {
+                    scoreAdviceEl.textContent = "Excellent work! You have a strong command of this material.";
+                }
+
+                quizScreen.classList.add('hidden');
+                endScreen.classList.remove('hidden');
+                startScreen.classList.add('hidden');
+            }
+
+            /**
+             * Resets the quiz to its initial state
+             */
+            function resetQuiz() {
+                currentSlide = 0;
+                userRatings = new Array(totalSlides).fill(0);
+                userAnswers = new Array(totalSlides).fill("");
+                isFlipped = new Array(totalSlides).fill(false);
+                answerSubmitted = new Array(totalSlides).fill(false);
+                
+                // Reset card visuals
+                document.querySelectorAll('.flip-card').forEach(card => card.classList.remove('is-flipped'));
+                document.querySelectorAll('.star').forEach(star => star.classList.remove('selected'));
+                
+                updateCarouselUI();
+                
+                endScreen.classList.add('hidden');
+                quizScreen.classList.add('hidden');
+                startScreen.classList.remove('hidden');
+            }
+            
+            // --- 5. EVENT LISTENERS ---
+            startBtn.addEventListener('click', () => {
+                startScreen.classList.add('hidden');
+                quizScreen.classList.remove('hidden');
+            });
+            
+            restartBtn.addEventListener('click', resetQuiz);
+            
+            prevBtn.addEventListener('click', () => changeSlide(-1));
+            nextBtn.addEventListener('click', () => changeSlide(1));
+            
+            answerTextarea.addEventListener('input', handleTextareaInput);
+            submitFlipBtn.addEventListener('click', handleSubmitFlip);
+
+            // --- 6. INITIALIZATION ---
+            initQuiz();
+        });
+    </script>
+</body>
+</html>
